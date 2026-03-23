@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finland Flight Tracker | Real-time Airspace</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark-theme">
+    <div id="app">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="glass">
+            <div id="sidebar-top">
+                <header>
+                    <div class="logo">
+                        <i class="fa-solid fa-tower-observation"></i>
+                        <h1>Finland<span>Flight Tracker</span></h1>
+                    </div>
+                    <div class="stats-overview">
+                        <div class="stat-item">
+                            <span class="label">Finland Airspace</span>
+                            <div class="value-container">
+                                <span id="active-count" class="value pulse">0</span>
+                                <span class="unit">Active Flights</span>
+                            </div>
+                        </div>
+                        <div class="stat-item timer-item">
+                            <span class="label">Auto Refresh</span>
+                            <div class="timer-container">
+                                <div id="refresh-progress" class="progress-bar"></div>
+                                <span id="refresh-timer" class="timer-value">12s</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Filters Section -->
+                <div class="filters-panel">
+                    <div class="filter-group">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="filter-company" placeholder="Search Company (e.g. FIN)">
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-group small">
+                            <i class="fa-solid fa-cloud"></i>
+                            <input type="number" id="filter-min-alt" placeholder="Min Alt (ft)">
+                        </div>
+                        <div class="filter-group small">
+                            <i class="fa-solid fa-gauge"></i>
+                            <input type="number" id="filter-min-speed" placeholder="Min Speed (kt)">
+                        </div>
+                    </div>
+                    <button id="apply-filters" class="btn-primary">Apply Filters</button>
+                </div>
+            </div>
+
+            <div class="sidebar-content" id="sidebar-scroll">
+                <div id="flight-details" class="details-panel hidden">
+                    <button id="close-details" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="flight-header">
+                        <h2 id="callsign">FIN123</h2>
+                        <span id="icao24" class="icao-badge">ICAO: ABCDEF</span>
+                    </div>
+                    <div class="flight-metrics">
+                        <div class="metric">
+                            <i class="fa-solid fa-plane-up"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Altitude</span>
+                                <span id="altitude" class="m-value">32,000 ft</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-gauge-high"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Velocity</span>
+                                <span id="velocity" class="m-value">450 kt</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-compass"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Heading</span>
+                                <span id="heading" class="m-value">270°</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-globe"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Origin</span>
+                                <span id="origin" class="m-value">Finland</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-arrows-up-down"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Vert. Rate</span>
+                                <span id="v-rate" class="m-value">0 ft/m</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-hashtag"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Squawk</span>
+                                <span id="squawk" class="m-value">7000</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fa-solid fa-tower-broadcast"></i>
+                            <div class="metric-info">
+                                <span class="m-label">Source</span>
+                                <span id="source" class="m-value">ADS-B</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flight-path-info">
+                        <p class="data-source last-updated">Last reported: <span id="m-time">Just now</span></p>
+                    </div>
+                </div>
+
+                <div id="empty-state" class="empty-state">
+                    <i class="fa-solid fa-plane-departure"></i>
+                    <p>Select an aircraft on the map to view real-time flight telemetry.</p>
+                </div>
+            </div>
+
+            <footer>
+                <p>&copy; 2026 Sura Radar | Data: OpenSky Network</p>
+            </footer>
+        </aside>
+
+        <!-- Main Map -->
+        <main id="map-container">
+            <div id="map"></div>
+            <div class="map-overlay-top">
+                <div class="region-badge glass">
+                    <img src="https://flagcdn.com/w20/fi.png" alt="Finland Flag">
+                    <span>FINLAND AIRSPACE MONITOR</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
